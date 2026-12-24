@@ -1,0 +1,143 @@
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#15171a);--ink:light-dark(#15171a,#f3f3f0);--mut:light-dark(#565b63,#a9aeb6);--card:light-dark(#fff,#1d2024);--pill:light-dark(#ffffffd9,#24282dd9);--line:light-dark(#15171a1f,#ffffff26);--hair:light-dark(#15171a14,#ffffff1a);--cat:#3f86b5;--on:#fff;
+  font:16px/1.6 Archivo,"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-lights=on]{color-scheme:light}
+:root[data-lights=off]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);position:relative;-webkit-tap-highlight-color:transparent}
+h1,p,ul,dl,dd{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid light-dark(#2450b4,#8fb1ff);outline-offset:2px}
+#modes button:focus-visible,#cats button:focus-visible{outline-offset:-3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px;user-select:none;-webkit-user-select:none}
+
+#top{position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 22px 0;pointer-events:none;transition:right .5s}
+#top>*{pointer-events:auto}
+#brand{pointer-events:none}
+h1{font-size:32px;line-height:1.1;font-weight:750;letter-spacing:0}
+#brand p{color:var(--mut);font-size:15px;margin-top:3px}
+#tools{display:flex;gap:8px;margin-left:auto}
+#finder{position:relative;flex:0 1 216px}
+#q{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pill);padding:0 14px;appearance:none;-webkit-appearance:none;font-size:16px}
+#q::placeholder{color:var(--mut);opacity:1}
+#hits{position:absolute;top:50px;right:0;left:0;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px #0003;z-index:5}
+#hits li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:8px;cursor:pointer}
+#hits li[aria-selected=true]{background:var(--hair)}
+#hits b{flex:none;width:36px;height:32px;border-radius:6px;display:grid;place-items:center;font-weight:750;font-size:15px}
+#hits span{font-family:ElemName,Archivo,"Noto Sans SC",sans-serif;font-weight:700}
+#hits i{margin-left:auto;font-style:normal;font-size:14px;color:var(--mut)}
+#hits .none{color:var(--mut);cursor:default}
+#lights,#back,#home{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pill);font-weight:600;white-space:nowrap}
+#back{padding-left:9px}
+@media(hover:hover){#lights:hover,#back:hover,#home:hover{border-color:var(--ink)}#modes button:hover,#cats button:hover{box-shadow:inset 0 0 0 1px var(--ink)}#turn button:hover,#tabs button:hover{background:var(--hair)}}
+
+#dock{position:absolute;inset:auto 0 0 0;margin:0 auto;width:max-content;max-width:100%;padding:0 22px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center;pointer-events:none;transition:opacity .3s,visibility .3s}
+#dock>*{pointer-events:auto}
+#modes{display:flex;align-items:center;gap:4px}
+#modeL{font-size:15px;color:var(--mut);margin-right:6px;flex:none}
+/* 看起来 36 像素高，可点区域是 44 像素 */
+#modes button,#cats button{flex:none;height:44px;padding:0 12px;border:0 solid transparent;border-block-width:4px;border-radius:12px;background-clip:padding-box;font-size:15px;font-weight:500;white-space:nowrap}
+#modes button[aria-checked=true]{background-color:var(--ink);color:var(--bg)}
+#say{width:0;min-width:100%;min-height:24px;line-height:24px;font-size:15px;color:var(--mut);pointer-events:none;font-family:Archivo,"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",ElemName,sans-serif}
+#cats{grid-column:1/-1;display:flex;justify-content:center;gap:4px}
+#cats button{display:flex;align-items:center;gap:7px;padding:0 10px}
+#cats button::before{content:"";width:13px;height:13px;border-radius:3px;background:var(--c);box-shadow:0 0 0 1px light-dark(#0000,#ffffff59)}
+#cats button[aria-pressed=true]{background-color:var(--c);color:var(--o)}
+#cats button[aria-pressed=true]::before{background:var(--o)}
+#home{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dock,112px) + 10px);box-shadow:0 6px 20px #0002}
+.stage #dock,.stage #brand{opacity:0;visibility:hidden}
+/* 表格被拖到控件下面时，给控件垫一块底 */
+#dock::before{content:"";position:absolute;z-index:-1;inset:-10px 0 0;border-radius:16px 16px 0 0;background:var(--bg);opacity:0;transition:opacity .25s}
+#dock{isolation:isolate}
+.moved #dock::before{opacity:.94}
+#brand{transition:opacity .25s}
+.moved #brand{opacity:0}
+
+#tip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px #0002;white-space:nowrap}
+#tip b{font-family:ElemName,Archivo,"Noto Sans SC",sans-serif;font-weight:700;font-size:16px}
+#tip span{color:var(--mut)}
+
+#card{position:absolute;top:16px;right:16px;bottom:16px;width:380px;display:flex;flex-direction:column;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 50px #0003;animation:in .45s cubic-bezier(.2,.8,.3,1) .15s backwards}
+@keyframes in{from{opacity:0;transform:translateX(28px)}}
+#cap{position:relative;flex:none;background:var(--cat);color:var(--on);padding:14px 18px 16px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:end;transition:background .4s}
+#cNum{grid-column:1/-1;font-size:19px;font-weight:600;line-height:1.2}
+#cSym{font-size:76px;line-height:.92;font-weight:750;letter-spacing:-.01em}
+#cName{padding-bottom:2px}
+#cName b{display:block;font:700 40px/1.1 ElemName,"Noto Sans SC",sans-serif}
+#cName span{display:block;font-size:15px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+#close{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+#tabs{flex:none;display:flex;padding:8px 10px;gap:4px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;height:44px;border-radius:9px;font-weight:600}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#tabs button:disabled{color:var(--mut);opacity:.6;cursor:default}
+#body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 18px;outline-offset:-3px}
+#body p{max-width:42em}
+#body p+p{margin-top:10px}
+#body .soft{color:var(--mut);font-size:15px}
+#body dl{margin-top:14px;border-top:1px solid var(--hair)}
+#body dl div{display:grid;grid-template-columns:6.2em minmax(0,1fr) 64px;column-gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--hair);font-size:15px;line-height:1.45}
+#body dl div.wide{grid-template-columns:6.2em minmax(0,1fr)}
+#body dt{color:var(--mut)}
+#body dd{font-weight:500;overflow-wrap:anywhere}
+#body dd small{font-size:13px;font-weight:400;color:var(--mut)}
+#body sup{font-size:.72em;line-height:0;vertical-align:.42em}
+#body meter,#body .m{height:6px;border-radius:3px;background:var(--hair);overflow:hidden}
+#body .m i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+#body footer{margin-top:14px;font-size:13px;line-height:1.55;color:var(--mut)}
+#turn{flex:none;display:flex;border-top:1px solid var(--line)}
+#turn button{flex:1;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px/1 ElemName,Archivo,"Noto Sans SC",sans-serif}
+#turn button+button{border-left:1px solid var(--line)}
+#turn button:disabled{visibility:hidden}
+
+#load{position:absolute;left:50%;bottom:calc(var(--dock,112px) + 14px);transform:translateX(-50%);width:min(280px,70vw);text-align:center;font-size:15px;pointer-events:none;transition:opacity .4s}
+#load div{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+#load i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+#load.gone{opacity:0}
+#load.stuck{bottom:auto;top:42%;width:min(440px,86vw);font-size:17px}
+#load.stuck div,.stuck #dock,.stuck #tools,.stuck #card,.stuck #home,.stuck #back{display:none}
+
+@media(max-width:1120px){
+  #dock{display:block;width:auto;padding:0 0 10px}
+  #modes,#cats{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 16px}
+  #modes::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
+  #say{width:auto;min-width:0;padding:2px 16px 0}
+  #cats button{background-color:var(--pill);box-shadow:inset 0 0 0 1px var(--line)}
+  #cats button[aria-pressed=true]{background-color:var(--c)}
+}
+@media(min-width:700px) and (max-width:1120px){#cats{flex-wrap:wrap;overflow:visible}}
+@media(max-width:899px){
+  #top{padding:12px 16px 0;gap:10px}
+  h1{font-size:22px;line-height:44px}
+  #brand p{display:none}
+  .stage #top{padding-right:16px}
+  #card{top:auto;left:0;right:0;bottom:0;width:auto;height:47%;border-radius:16px 16px 0 0;animation-name:upin}
+  @keyframes upin{from{opacity:0;transform:translateY(40px)}}
+  #cap{padding:8px 16px 9px;grid-template-columns:auto auto 1fr;column-gap:12px;align-items:center}
+  #cNum{grid-column:auto;font-size:17px}
+  #cSym{font-size:38px;line-height:1}
+  #cName{display:flex;align-items:baseline;gap:10px;padding:0 44px 0 0}
+  #cName b{font-size:27px}
+  #cName span{margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #close{top:50%;margin-top:-22px;right:8px}
+  #tabs{padding:6px 12px}
+  #body{padding:12px 16px 16px}
+  #turn button{height:46px}
+}
+@media(max-width:480px){h1{font-size:20px;white-space:nowrap}#lights span{display:none}#lights{padding:0;width:44px;justify-content:center;flex:none}#finder{flex:1;max-width:220px}#tools{flex:1;justify-content:flex-end}#hits{left:auto;width:min(280px,84vw);right:-52px}}
+@media(max-height:520px) and (min-width:560px){
+  #card{top:8px;right:8px;bottom:8px;left:auto;width:min(330px,46vw);height:auto;border-radius:14px}
+  #brand p{display:none}
+  #say{display:none}
+  #dock{display:flex;width:auto;padding:0 0 6px;gap:0}
+  #dock::before,.moved #dock::before{opacity:.94;inset:-4px 0 0;border-radius:0}
+  #modes{flex:none;padding:0 0 0 16px}
+  #cats{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

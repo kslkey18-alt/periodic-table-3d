@@ -4,7 +4,9 @@
 
 ## 打开
 
-双击 `index.html` 即可，需要支持 WebGL 2 的浏览器。整个文件夹也可以原样放到任何静态网站上。
+**[在线打开](https://kslkey18-alt.github.io/periodic-table-3d/)**
+
+下载后双击 `play.html` 即可，需要支持 WebGL 2 的浏览器。整个文件夹也可以原样放到任何静态网站上。
 
 正文字体从 Google Fonts 加载，连不上时会改用系统字体，不影响使用。
 
@@ -12,7 +14,8 @@
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | 页面结构和脚本加载顺序 |
+| `play.html` | 周期表本体：页面结构和脚本加载顺序 |
+| `index.html`、`intro/` | 网页的开场：往下滑，镜头挨个走过标本墙 |
 | `css/style.css` | 界面样式 |
 | `css/names.css` | 118 个元素名称的字体子集（多数系统缺少后面的新造字） |
 | `js/data.js` | 元素数据和说明文字 |

@@ -1,69 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>3D 元素周期表</title>
-<meta name="claude:search" content="可以转动、放大的三维元素周期表。118 种元素各有一件用几何体建成的立体标本，例如钻石、铋晶体、氖灯、金条和水银滴，摆在按类别着色的搪瓷底座上。点一件拿近看，还能看晶体结构、原子模型和各项数据；可以搜索、按类别筛选、让柱高表示密度或熔点，也可以关灯看发光的元素。又名 3D periodic table、元素标本馆。">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;750&family=Noto+Sans+SC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/names.css">
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<script>if(location.hash.length>1&&location.hash!=='#top')location.replace('play.html'+location.hash)</script>
+<title>元素周期表：118 件立体标本</title>
+<meta name="description" content="可以转动、放大的三维元素周期表。118 种元素，每种一件立体标本，还能看晶体结构和原子模型。">
+<meta name="theme-color" content="#e6e7e4">
+<meta property="og:title" content="元素周期表">
+<meta property="og:description" content="118 种元素，每种一件立体标本，点一件拿近看。">
+<meta property="og:image" content="https://kslkey18-alt.github.io/periodic-table-3d/intro/share.jpg">
+<meta property="og:url" content="https://kslkey18-alt.github.io/periodic-table-3d/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="intro/icon.svg">
+<link rel="preload" href="intro/wall.avif" as="image" type="image/avif" fetchpriority="high">
+<script>if(window.CSS&&CSS.supports('position','sticky')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'</script>
+<link rel="stylesheet" href="intro/intro.css?v=01c86cbc">
 </head>
-<body>
-<canvas id="view" tabindex="0" role="application" aria-label="三维元素周期表。用方向键选择元素，回车拿近看，Esc 返回。" aria-describedby="live"></canvas>
-
-<header id="top">
-  <div id="brand"><h1>元素周期表</h1><p>118 件立体标本，点一件拿近看</p></div>
-  <button id="back" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>周期表</button>
-  <div id="tools">
-    <div id="finder">
-      <label class="sr" for="q">搜索元素</label>
-      <input id="q" type="search" placeholder="搜名称、符号或序数" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" enterkeyhint="go">
-      <ul id="hits" role="listbox" aria-label="搜索结果" hidden></ul>
-    </div>
-    <button id="lights" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.8.7-1 1.3-1 2.5h-5c0-1.2-.2-1.8-1-2.5z"/></svg><span>关灯</span></button>
-  </div>
-</header>
-
-<div id="tip" aria-hidden="true" hidden></div>
-
-<footer id="dock">
-  <div id="modes" role="radiogroup" aria-labelledby="modeL"><span id="modeL">柱高</span></div>
-  <p id="say">拖动可以转动，滚轮缩放</p>
-  <div id="cats" role="group" aria-label="按类别筛选"></div>
-</footer>
-<button id="home" type="button" hidden>回到全景</button>
-
-<aside id="card" aria-label="元素资料" hidden>
-  <div id="cap">
-    <span id="cNum"></span><span id="cSym"></span>
-    <div id="cName"><b></b><span></span></div>
-    <button id="close" type="button" aria-label="关闭资料"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-  <div id="tabs" role="tablist" aria-label="模型">
-    <button id="t0" role="tab" type="button" aria-controls="body">实物</button><button id="t1" role="tab" type="button" aria-controls="body">晶体</button><button id="t2" role="tab" type="button" aria-controls="body">原子</button>
-  </div>
-  <div id="body" role="tabpanel" tabindex="0"></div>
-  <div id="turn"><button id="prev" type="button"></button><button id="next" type="button"></button></div>
-</aside>
-
-<div id="load" role="status"><p id="loadMsg">正在载入模型…</p><div><i id="bar"></i></div></div>
-<p id="live" class="sr" aria-live="polite"></p>
-
-<script>
-{
-  /* 按顺序加载各模块，进度条按文件大小前进 */
-  const files = [['three.r170.min', 692], ['data', 46], ['glyphs', 141], ['kit', 20], ['materials', 13], ['atom', 4], ['crystal', 18], ['specimens', 76], ['scene', 30], ['app', 16]], sum = files.reduce((s, f) => s + f[1], 0), bar = document.getElementById('bar'), msg = document.getElementById('loadMsg');
-  let got = 0, dead = false;
-  for (const [name, kb] of files) {
-    const s = document.createElement('script'); s.src = `js/${name}.js`; s.async = false;
-    s.onload = () => { got += kb; bar.style.width = got / sum * 45 + '%'; if (name === 'app' && !dead) PT.start(); };
-    s.onerror = () => { dead = true; msg.textContent = '有文件没有载入成功，请刷新页面再试一次。'; };
-    document.body.append(s);
-  }
-}
-</script>
+<body id="top">
+<nav class="bar"><a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>更多作品</a><a class="skip" href="play.html">直接进入</a></nav>
+<main class="act"><div class="pin">
+<picture class="still"><source media="(max-aspect-ratio:1/1)" srcset="intro/wall-m.webp"><img src="intro/wall-d.webp" alt="立体的元素周期表，每格放着一件标本"></picture>
+<canvas role="img" aria-label="118 种元素的标本墙，点一格看说明"></canvas>
+<div class="say hi"><h1>元素周期表</h1><p>118 种元素，每种一件立体标本。</p><a class="go" href="play.html">查看标本</a></div>
+<div class="say low"><h2>挑一件拿近看</h2><p>每件都能转着看，还有晶体结构和原子模型。</p><a class="go" href="play.html">查看标本</a></div>
+<p class="hint">往下滑，挨个看过去</p>
+<div class="card" aria-live="off"><b></b><strong></strong><p></p></div>
+</div></main>
+<footer><a href="https://github.com/kslkey18-alt/periodic-table-3d">源码</a><a href="/">更多作品</a><a class="top" href="#top">回到顶部</a></footer>
+<script src="intro/data.js?v=6c665efc" defer></script>
+<script src="intro/intro.js?v=5793b268" defer></script>
 </body>
 </html>
